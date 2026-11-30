@@ -8,19 +8,22 @@
 import sys, os, cv2, numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-REPO = "/Volumes/Mac Mini SSD 990pro/GitHub/dream-playground"
+REPO = os.path.dirname(os.path.dirname(HERE))
+# 원본 사진 폴더. 다른 곳에 있으면 SRC 환경변수로 바꾼다.
+SRC = os.environ.get("SRC", "/Volumes/Mac Mini SSD 990pro/Downloads")
+G = "Gemini_Generated_Image_%s.png"
 
 SLOTS = {
   # name: (사진, 넣을 화면, 네 꼭짓점 TL TR BR BL, 가림막 검출 여부, 결과 흐림 정도)
-  "slot1": ("slot1-cafe-3d.png", "assets/guide/screens/02-order.jpg",
+  "slot1": (G % "sn71ktsn71ktsn71", "assets/guide/screens/02-order.jpg",
             [[1688,875],[1890,890],[1850,1088],[1647,1072]], False, 0.0, "crop", 0.85, 1.0),
-  "slot4": ("slot4-prepare.png", "assets/guide/screens/01-start.jpg",
+  "slot4": (G % "5z3apf5z3apf5z3a", "assets/guide/screens/01-start.jpg",
             [[1009,879],[1395,878],[1399,1169],[1007,1170]], False, 0.6, "pad", 1.0, 4/3),
-  "slot5": ("slot5-join.png",    "assets/guide/survey/02-vote.jpg",
+  "slot5": (G % "5clfig5clfig5clf",    "assets/guide/survey/02-vote.jpg",
             [[565,975],[901,793],[1015,1130],[705,1357]],   True,  0.6, "pad", 1.0, 4/3),
-  "slot6": ("slot6-tools.png",   None,
+  "slot6": (G % "dyobp5dyobp5dyob", "docs/redesign/capture-magic-eraser.jpg",
             [[1058,530],[1420,725],[1105,1097],[737,910]],  True,  0.8, "crop", 1.0, 3/4),
-  "slot7": ("slot7-og.png",      "assets/guide/screens/02-order.jpg",
+  "slot7": (G % "sns2xdsns2xdsns2",      "assets/guide/screens/02-order.jpg",
             [[1579,942],[1833,970],[1783,1169],[1527,1134]], False, 1.4, "pad", 1.0, 4/3),
 }
 
@@ -67,9 +70,18 @@ def occluders(photo, screen_mask):
     occ = cv2.morphologyEx(occ, cv2.MORPH_OPEN,  np.ones((5, 5), np.uint8))
     return cv2.dilate(occ, np.ones((5, 5), np.uint8))
 
+def load(photo_name):
+    """원본을 읽고 오른쪽 아래의 Gemini 표시(✦)를 주변 배경으로 메운다."""
+    photo = cv2.imread(os.path.join(SRC, photo_name))
+    if photo is None:
+        raise SystemExit(f"원본 사진을 찾지 못했다 -> {os.path.join(SRC, photo_name)}")
+    m = np.zeros(photo.shape[:2], np.uint8)
+    cv2.circle(m, (2287, 1680), 64, 255, -1)       # 2400x1792 원본 기준 표시 자리
+    return cv2.inpaint(photo, m, 7, cv2.INPAINT_TELEA)
+
 def run(name, shot_override=None, out_dir=None):
     photo_name, shot_rel, quad, do_occ, blur, mode, sat, aspect = SLOTS[name]
-    photo = cv2.imread(os.path.join(HERE, "src", photo_name))
+    photo = load(photo_name)
     shot_path = shot_override or os.path.join(REPO, shot_rel)
     shot = cv2.imread(shot_path)
     if shot is None:
@@ -112,13 +124,32 @@ def run(name, shot_override=None, out_dir=None):
     alpha = cv2.GaussianBlur(screen_only.astype(np.float32)/255.0, (0, 0), 1.2)[..., None]
     out = (lit.astype(np.float32)*alpha + photo.astype(np.float32)*(1-alpha)).astype(np.uint8)
 
-    d = out_dir or os.path.join(HERE, "out")
-    os.makedirs(d, exist_ok=True)
-    p = os.path.join(d, name + ".png")
-    cv2.imwrite(p, out)
-    print(f"{name}: {os.path.basename(shot_path)} -> {p}  화면 {int(w)}x{int(h)}  가림 {int((occ>0).sum())}px")
-    return p
+    print(f"{name}: {os.path.basename(shot_path)}  화면 {int(w)}x{int(h)}  가림 {int((occ>0).sum())}px")
+    return out
+
+# 결과 파일: (슬롯 또는 합성 없는 원본, 가로, 세로). 가운데를 잘라 줄인다.
+EXPORTS = {
+  "card-cafe":    ("slot1", 1200, 800),
+  "card-word":    (G % "enlo6qenlo6qenlo", 1200, 800),
+  "card-survey":  (G % "9u9tb39u9tb39u9t", 1200, 800),
+  "home-prepare": ("slot4", 1200, 900),
+  "home-join":    ("slot5", 1200, 900),
+  "home-tools":   ("slot6", 1200, 900),
+  "og-base":      ("slot7", 1200, 630),
+}
+
+def export(name):
+    src, W, H = EXPORTS[name]
+    img = run(src) if src in SLOTS else load(src)
+    ih, iw = img.shape[:2]
+    s = max(W / iw, H / ih)
+    cw, ch = int(round(W / s)), int(round(H / s))
+    x, y = (iw - cw) // 2, (ih - ch) // 2
+    img = cv2.resize(img[y:y+ch, x:x+cw], (W, H), interpolation=cv2.INTER_AREA)
+    p = os.path.join(REPO, "assets", "redesign", name + ".jpg")
+    cv2.imwrite(p, img, [cv2.IMWRITE_JPEG_QUALITY, 86])
+    print(f"  -> {p}  {os.path.getsize(p)//1024}KB")
 
 if __name__ == "__main__":
-    for n in (sys.argv[1:] or ["slot1", "slot4", "slot5", "slot7"]):
-        run(n)
+    for n in (sys.argv[1:] or EXPORTS):
+        export(n)

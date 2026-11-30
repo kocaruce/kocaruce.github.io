@@ -5,8 +5,8 @@
   "launch": { "view": "canvas" },
   "pages": [],
   "boards": {
-    "Main.dc.html": { "x": 0, "y": 0, "w": 1280, "h": 5300, "title": "1 · 홈 (서비스 소개)", "expand": "fill", "is_interactive": true },
-    "Plays.dc.html": { "x": 1360, "y": 0, "w": 1280, "h": 2000, "title": "2 · 놀이 (목록)", "expand": "fill", "is_interactive": true },
+    "Main.dc.html": { "x": 0, "y": 0, "w": 1280, "h": 5450, "title": "1 · 홈 (서비스 소개)", "expand": "fill", "is_interactive": true },
+    "Plays.dc.html": { "x": 1360, "y": 0, "w": 1280, "h": 2060, "title": "2 · 놀이 (목록)", "expand": "fill", "is_interactive": true },
     "PlayDetail.dc.html": { "x": 2720, "y": 0, "w": 1280, "h": 3000, "title": "3 · 놀이 상세 (카페 놀이)", "expand": "fill", "is_interactive": true }
   },
   "order": ["Main.dc.html", "Plays.dc.html", "PlayDetail.dc.html"],
