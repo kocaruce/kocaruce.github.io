@@ -112,6 +112,7 @@
 
 ## 5. 이 저장소에서 일할 때 알아둘 것
 
+- 맥미니 작업 폴더: `/Volumes/Mac Mini SSD 990pro/dev/kocaruce.github.io` (외장 SSD, APFS. 브랜치 `ccr-f7a9f70c-rchkmh`)
 - 로컬 미리보기: `npx -y serve -l 8766 .` (`.claude/launch.json`에 있다)
 - 빌드 단계가 없다. HTML·CSS·JS를 직접 고친다. 파일을 고치면 HTML의 `?v=` 쿼리를 올려 캐시를 깬다.
 - 디자인 토큰은 `css/tokens.css`. `guide.css`·`admin.css`가 레거시 별칭을 참조하니 별칭은 지우지 않는다.
