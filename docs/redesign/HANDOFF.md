@@ -262,5 +262,7 @@ Wide shot of a sunlit, empty kindergarten classroom, on the right side a low woo
   - "사진은 내 기기 밖으로 나가지 않아요"는 '새로 그리기'가 Google로 사진 일부를 보내므로
     "지우기는 내 기기 안에서만 처리돼요"로 고쳤다. 신뢰 구역 문구도 같은 이유로 고쳤다.
 - 아직 사용자 확인이 필요한 문구: "아이 이름이나 연락처를 받는 화면이 없어요", "광고도 없어요" (§4).
-- 남은 것: 공유 미리보기 이미지(7번) 문구와 교체, 로그인 창·마이페이지의 톤(이모지 포함)은 예전 그대로,
+- 공유 미리보기: `docs/redesign/og.html`을 `capture-og.js`로 찍어 `assets/og-image.png`를 교체했다.
+  문구는 "꿈 놀이터" + 홈 첫 문장 + "태블릿 한 대로 바로 여는 교실 놀이". 주소에 `?v=rd1`을 붙였다.
+- 남은 것: 로그인 창·마이페이지의 톤(이모지 포함)은 예전 그대로,
   `privacy.html`·`terms.html`도 예전 톤.

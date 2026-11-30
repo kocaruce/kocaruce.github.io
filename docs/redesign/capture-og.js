@@ -1,4 +1,6 @@
-// docs/redesign/og.html → assets/og-image.png (로컬 미리보기 서버가 8766에서 떠 있어야 한다)
+// docs/redesign/og.html → 지정한 경로(보통 assets/og-image.png)
+// 로컬 미리보기 서버가 8766에서 떠 있어야 하고, puppeteer-core가 설치된 곳을 NODE_PATH로 알려 준다.
+// 예) NODE_PATH=/어딘가/node_modules node docs/redesign/capture-og.js assets/og-image.png
 const puppeteer = require("puppeteer-core");
 (async () => {
   const b = await puppeteer.launch({ executablePath: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", headless: "new" });
