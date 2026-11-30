@@ -1,5 +1,7 @@
-// 관리자 화면: 가입 선생님 목록 + 후원 기록 + 운영 관리. (99p 관리자만 접근)
+// 관리자 화면: 가입 선생님 목록 + 후원 기록 + 운영 관리.
+// 대표 관리자(99p)와, 대표 관리자가 회원 관리에서 지정한 선생님이 들어올 수 있다.
 
+let adminUids = new Set();   // 지정 관리자 uid (admins/{uid} = true)
 let allUsers = [];
 let allDons = [];
 let shownUsers = [];
@@ -61,7 +63,8 @@ function renderUsers(list) {
       <td>${esc(u.orgName) || "–"}</td>
       <td class="mono">${esc(u.email)}</td>
       <td class="mono">${fmtDate(u.createdAt)}</td>
-    </tr>`).join("") : `<tr><td colspan="6" class="empty">${allUsers.length ? "검색 결과가 없어요." : "아직 가입한 선생님이 없어요."}</td></tr>`;
+      <td class="role">${roleCell(u)}</td>
+    </tr>`).join("") : `<tr><td colspan="7" class="empty">${allUsers.length ? "검색 결과가 없어요." : "아직 가입한 선생님이 없어요."}</td></tr>`;
   document.getElementById("count-users").textContent = `(${list.length}명)`;
 }
 
@@ -76,6 +79,38 @@ function renderDons(list) {
       <td>${esc(d.method === "kakaopay" ? "카카오페이" : d.method) || "–"}</td>
     </tr>`).join("") : `<tr><td colspan="5" class="empty">아직 후원 기록이 없어요.</td></tr>`;
   document.getElementById("count-dons").textContent = `(${list.length}건)`;
+}
+
+/* ── 관리자 지정 ── (지정·해제는 대표 관리자만) */
+function roleCell(u) {
+  const owner = window.isOwner && window.isOwner();
+  if (u.uid === window.ADMIN_UID) return `<span class="role-badge owner">대표 관리자</span>`;
+  if (adminUids.has(u.uid)) {
+    return `<span class="role-badge">관리자</span>` +
+      (owner ? `<button class="csv-btn role-off" data-role-uid="${esc(u.uid)}" data-role-on="0">해제</button>` : "");
+  }
+  return owner ? `<button class="csv-btn" data-role-uid="${esc(u.uid)}" data-role-on="1">관리자로 지정</button>` : "–";
+}
+async function onRoleClick(e) {
+  const btn = e.target.closest("[data-role-uid]");
+  if (!btn) return;
+  const uid = btn.dataset.roleUid, on = btn.dataset.roleOn === "1";
+  const u = allUsers.find(x => x.uid === uid) || {};
+  const who = `${u.name || "이 선생님"}${u.email ? " (" + u.email + ")" : ""}`;
+  const ask = on
+    ? `${who} 님을 관리자로 지정할까요?\n회원 목록·후원 기록을 보고, 놀이를 만들고 지울 수 있게 돼요.`
+    : `${who} 님의 관리자 지정을 해제할까요?`;
+  if (!confirm(ask)) return;
+  const msg = document.getElementById("admin-role-msg");
+  btn.disabled = true; msg.textContent = "";
+  try {
+    await window.setAdmin(uid, on);
+    if (on) adminUids.add(uid); else adminUids.delete(uid);
+    applyUserSearch();
+  } catch (err) {
+    btn.disabled = false;
+    msg.textContent = "저장에 실패했어요. Firebase 보안 규칙에 admins 경로(대표 관리자 write)가 있는지 확인해 주세요.";
+  }
 }
 
 /* ── 검색 필터 ── */
@@ -173,6 +208,8 @@ async function loadAdmin() {
   try {
     allUsers = await window.adminGetUsers();
     allDons = await window.adminGetDonations();
+    // 규칙에 admins 경로가 아직 없으면 읽기가 거부된다 → 지정 관리자 없음으로 보고 계속한다.
+    try { adminUids = new Set(await window.adminGetAdmins()); } catch (e) { adminUids = new Set(); }
   } catch (e) {
     gate("데이터를 불러오지 못했어요. 잠시 후 새로고침해 주세요.", "err");
     return;
@@ -206,6 +243,7 @@ async function loadAdmin() {
   renderDons(allDons);
 
   document.getElementById("user-search").oninput = applyUserSearch;
+  document.querySelector("#users-table tbody").onclick = onRoleClick;
   document.getElementById("users-csv").onclick = exportUsersCSV;
   document.getElementById("dons-csv").onclick = exportDonsCSV;
   setupCleanup();
@@ -216,7 +254,7 @@ async function loadAdmin() {
 
 /* ── 좌측 메뉴 ↔ 패널 전환 ── */
 function setupNav() {
-  const items = document.querySelectorAll(".nav-item");
+  const items = document.querySelectorAll(".nav-item[data-panel]");
   const panels = document.querySelectorAll(".panel");
   const show = (name) => {
     items.forEach(i => i.classList.toggle("is-active", i.dataset.panel === name));
@@ -613,9 +651,10 @@ async function saveSurveyEditor() {
 
 function begin() {
   if (!window.AUTH_ENABLED) { gate("Firebase 설정이 필요해요.", "err"); return; }
-  window.watchAuth((user) => {
+  window.watchAuth(async (user) => {
     if (!user) { loginPrompt(); return; }
-    if (window.isAdmin && window.isAdmin()) loadAdmin();
+    gate("확인 중…");
+    if (await window.checkAdmin()) loadAdmin();
     else gate("이 화면은 <b>관리자</b>만 볼 수 있어요.<br>관리자 계정으로 로그인해 주세요.", "err");
   });
 }

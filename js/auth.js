@@ -11,10 +11,29 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref, get, set, update, remove, push, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-// 관리자(99p) uid — 회원 목록·후원 기록 열람 권한
+// 대표 관리자(99p) uid — 항상 관리자이고, 다른 선생님을 관리자로 지정·해제할 수 있는 유일한 계정.
 const ADMIN_UID = "qoYHZGbPCqShikrQJ6UbfBKSVPT2";
 window.ADMIN_UID = ADMIN_UID;
-window.isAdmin = () => !!(auth && auth.currentUser && auth.currentUser.uid === ADMIN_UID);
+window.isOwner = () => !!(auth && auth.currentUser && auth.currentUser.uid === ADMIN_UID);
+window.isAdmin = window.isOwner; // 예전 이름 (동기 확인: 대표 관리자만)
+
+// 지정 관리자: admins/{uid} = true.
+// 프로필(users/{uid})은 본인이 쓸 수 있는 곳이라 권한을 거기 두면 스스로 관리자가 될 수 있다.
+// 그래서 대표 관리자만 쓸 수 있는 별도 경로에 둔다. (보안 규칙도 같이 맞춰야 한다)
+window.checkAdmin = async () => {
+  const user = auth && auth.currentUser;
+  if (!user) return false;
+  if (user.uid === ADMIN_UID) return true;
+  try {
+    const snap = await get(ref(db, "admins/" + user.uid));
+    return snap.val() === true;
+  } catch (e) { return false; }
+};
+window.adminGetAdmins = async () => {
+  const data = await restGet("admins");
+  return Object.keys(data).filter((uid) => data[uid] === true);
+};
+window.setAdmin = (uid, on) => on ? set(ref(db, "admins/" + uid), true) : remove(ref(db, "admins/" + uid));
 
 const cfg = window.FIREBASE_CONFIG || {};
 const configured = cfg.apiKey && !String(cfg.apiKey).startsWith("여기에");

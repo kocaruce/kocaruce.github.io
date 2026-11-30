@@ -27,9 +27,16 @@
     return ov;
   }
 
+  // 관리자로 지정된 선생님에게만 헤더의 '관리자' 버튼을 보여 준다.
+  function showAdminLink(on) {
+    const link = document.getElementById("admin-link");
+    if (link) link.hidden = !on;
+  }
+
   function enterHub(profile, user) {
     body.classList.remove("locked");
     hideOverlay();
+    if (window.checkAdmin) window.checkAdmin().then(showAdminLink, () => showAdminLink(false));
     const chip = document.getElementById("account-btn");
     if (chip) {
       const name = (profile && profile.name) || (user.email ? user.email.split("@")[0] : "선생님");
@@ -185,6 +192,7 @@
 
   // 로그아웃 상태의 헤더 칩: "로그인" 버튼
   function setChipLoggedOut() {
+    showAdminLink(false);
     const chip = document.getElementById("account-btn");
     if (chip) {
       chip.textContent = "로그인";

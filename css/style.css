@@ -75,6 +75,15 @@ body {
   cursor: pointer;
 }
 .account:hover { background: var(--brand-200); }
+.header-actions { display: inline-flex; align-items: center; gap: 8px; }
+/* 관리자로 지정된 선생님에게만 보이는 관리자 화면 입구 */
+.admin-link {
+  display: inline-flex; align-items: center;
+  font-size: 15px; font-weight: 700; text-decoration: none;
+  color: #fff; background: var(--ink);
+  border-radius: var(--r-pill); padding: 10px 16px; min-height: 42px;
+}
+.admin-link:hover { background: #000; }
 .account .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--brand-500); }
 
 /* ── 본문 ── */
