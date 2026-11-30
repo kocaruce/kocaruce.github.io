@@ -25,6 +25,7 @@ let mode = "erase";         // erase | gen
 let busy = false;
 let hasMask = false;
 let fileName = "photo";
+let signedIn = false;       // 로그인한 선생님만 쓸 수 있다
 const history = [], redo = [];
 
 // ───────── 작은 도구들 ─────────
@@ -82,7 +83,7 @@ async function decode(file) {
   }
 }
 async function openFile(file) {
-  if (!file || busy) return;
+  if (!file || busy || !signedIn) return;
   if (!/^image\//.test(file.type)) { toast("사진 파일만 열 수 있어요"); return; }
   let img;
   try { img = await decode(file); }
@@ -503,5 +504,36 @@ dlg.querySelector("form").addEventListener("submit", () => {
   toast("저장했어요");
 });
 dlg.addEventListener("close", () => { if (mode === "gen" && !ls(LS_KEY)) setMode("erase"); });
+
+// ───────── 로그인 확인 ─────────
+// 다른 놀이와 같은 방식: 꿈 놀이터(허브)에서 로그인한 선생님만 쓸 수 있다.
+// 로그인 세션은 같은 주소라 허브와 공유된다.
+function showGate(title, text) {
+  signedIn = false;
+  $("gate-title").textContent = title;
+  $("gate-text").textContent = text;
+  $("gate-login").hidden = false;
+  $("gate").hidden = false; $("empty").hidden = true; $("editor").hidden = true;
+  $("settings-btn").hidden = true;
+  if (dlg.open) dlg.close();
+}
+function onUser(user) {
+  if (!user) { showGate("선생님 로그인이 필요해요", "AI 지우개는 꿈 놀이터에 로그인한 선생님만 쓸 수 있어요."); return; }
+  signedIn = true;
+  $("gate").hidden = true;
+  $("settings-btn").hidden = false;
+  if (W) $("editor").hidden = false; else $("empty").hidden = false;
+}
+function beginAuth() {
+  if (!window.AUTH_ENABLED || !window.watchAuth) { showGate("로그인을 확인하지 못했어요", "인터넷 연결을 확인하고 새로고침해 주세요."); return; }
+  window.watchAuth(onUser);
+}
+$("settings-btn").hidden = true;
+if (window.AUTH_READY) beginAuth();
+else {
+  addEventListener("auth-ready", beginAuth, { once: true });
+  // auth.js 를 못 받아 온 경우(오프라인·차단)에도 멈춰 있지 않게 한다.
+  setTimeout(() => { if (!window.AUTH_READY) beginAuth(); }, 10000);
+}
 
 refresh();
