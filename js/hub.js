@@ -37,8 +37,8 @@ if (recordBtn) {
         at: Date.now(),
         method: "kakaopay",
       });
-      recordBtn.textContent = "기록했어요! 감사합니다 💚";
-      showToast("후원 기록을 남겼어요. 감사합니다! 💚");
+      recordBtn.textContent = "기록했어요! 감사합니다";
+      showToast("후원 기록을 남겼어요. 감사합니다!");
     } catch (e) {
       recordBtn.disabled = false;
       showToast("기록에 실패했어요. 잠시 후 다시 시도해 주세요");
