@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="/favicon.png">
+<title>AI 지우개 — 사진 속 대상을 자연스럽게 지우기 · 꿈 놀이터</title>
+<meta name="description" content="사진에서 지우고 싶은 곳을 칠하면 AI가 배경을 자연스럽게 채워줘요. 지우기는 내 기기 안에서만 처리돼 무료이고 사진이 밖으로 나가지 않아요.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../css/tokens.css?v=ds1">
+<link rel="stylesheet" href="../css/magic-eraser.css?v=me1">
+</head>
+<body>
+  <header class="me-header">
+    <a class="brand" href="/"><img src="/assets/brand/logo-mark.svg" alt="" width="30" height="30"> 꿈 놀이터</a>
+    <span class="me-title">AI 지우개</span>
+    <button class="btn btn-quiet btn-sm" id="settings-btn" type="button">생성 설정</button>
+  </header>
+
+  <main class="me-main">
+    <!-- 사진을 고르기 전 -->
+    <section id="empty" class="drop">
+      <div class="drop-inner">
+        <h1>지우고 싶은 곳을<br>쓱쓱 칠해 보세요</h1>
+        <p>AI가 주변 배경을 읽어서 자연스럽게 채워줘요.<br>지우기는 <b>내 기기 안에서만</b> 처리돼요. 무료이고, 사진이 밖으로 나가지 않아요.</p>
+        <button class="btn btn-primary" id="pick-btn" type="button">사진 고르기</button>
+        <p class="drop-hint">사진을 여기로 끌어다 놓거나, 붙여넣기(Ctrl+V) 해도 돼요</p>
+      </div>
+    </section>
+
+    <!-- 편집 화면 -->
+    <section id="editor" hidden>
+      <div class="toolbar" role="toolbar" aria-label="선택 도구">
+        <div class="seg" role="group" aria-label="칠하기 도구">
+          <button type="button" class="seg-btn is-on" id="tool-brush" aria-pressed="true">칠하기</button>
+          <button type="button" class="seg-btn" id="tool-unpaint" aria-pressed="false">칠 지우기</button>
+        </div>
+        <label class="size">
+          <span>붓 크기</span>
+          <input type="range" id="brush-size" min="8" max="140" value="40" aria-label="붓 크기">
+        </label>
+        <button type="button" class="btn btn-quiet btn-sm" id="clear-mask">칠 모두 지우기</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-quiet btn-sm" id="undo-btn" disabled>되돌리기</button>
+        <button type="button" class="btn btn-quiet btn-sm" id="redo-btn" disabled>다시 하기</button>
+      </div>
+
+      <div class="stage" id="stage">
+        <div class="canvas-wrap" id="wrap">
+          <canvas id="base"></canvas>
+          <canvas id="mask" aria-label="지울 곳을 칠하는 영역"></canvas>
+          <canvas id="orig" hidden></canvas>
+          <div id="cursor" hidden></div>
+          <div class="busy" id="busy" hidden>
+            <div class="busy-box">
+              <div class="spinner" aria-hidden="true"></div>
+              <p id="busy-text" role="status" aria-live="polite">준비하고 있어요</p>
+              <div class="bar" id="busy-bar" hidden><i id="busy-fill"></i></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <div class="seg" role="group" aria-label="AI 방식">
+          <button type="button" class="seg-btn is-on" id="mode-erase" aria-pressed="true">지우기 <small>무료</small></button>
+          <button type="button" class="seg-btn" id="mode-gen" aria-pressed="false">새로 그리기 <small>Gemini</small></button>
+        </div>
+        <input type="text" id="prompt" class="prompt" hidden maxlength="300"
+               placeholder="칠한 곳에 무엇을 그릴까요? 예) 노란 풍선" aria-label="그릴 내용">
+        <button type="button" class="btn btn-primary" id="go-btn" disabled>지우기</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-quiet" id="compare-btn" disabled>누르는 동안 원본 보기</button>
+        <button type="button" class="btn btn-ghost" id="download-btn">저장</button>
+        <button type="button" class="btn btn-quiet" id="new-btn">다른 사진</button>
+      </div>
+      <p class="note" id="mode-note"></p>
+    </section>
+  </main>
+
+  <input type="file" id="file" accept="image/*" hidden>
+
+  <dialog id="settings" class="dlg">
+    <form method="dialog" class="dlg-box">
+      <h2>새로 그리기 설정</h2>
+      <p>‘새로 그리기’는 Google Gemini를 써요. 직접 발급한 API 키가 필요하고, 사용량에 따라 Google에 요금이 발생할 수 있어요.</p>
+      <label>Gemini API 키
+        <input type="password" id="key-input" autocomplete="off" spellcheck="false" placeholder="AI Studio에서 발급한 키">
+      </label>
+      <label>모델 이름
+        <input type="text" id="model-input" autocomplete="off" spellcheck="false">
+      </label>
+      <p class="dlg-note">키는 이 브라우저에만 저장되고 꿈 놀이터 서버로는 전송되지 않아요. 공용 기기에서는 사용 후 키를 지워 주세요.<br>
+      ‘새로 그리기’를 쓰면 칠한 곳 주변의 사진 일부가 Google로 전송돼요. 아이 얼굴이 담긴 사진은 ‘지우기’만 쓰기를 권해요.</p>
+      <div class="dlg-row">
+        <button type="button" class="btn btn-quiet" id="key-clear">키 지우기</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-quiet" id="key-close">닫기</button>
+        <button type="submit" class="btn btn-primary" value="save" id="key-save">저장</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+  <script type="module" src="../js/magic-eraser.js?v=me1"></script>
+</body>
+</html>
