@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>꿈 놀이터 놀이 목록</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
+<style>
+body{margin:0}
+a{color:#191F28}a:hover{color:#4E5968}
+</style>
+</helmet>
+<div style="font-family: 'Noto Sans KR', system-ui, sans-serif; color: #191F28; background: #FFFFFF; word-break: keep-all; line-height: 1.5">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 40px; max-width: 1140px; margin: 0 auto; padding: 16px 24px; box-sizing: border-box">
+<a href="Main.dc.html" style="display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; color: #191F28">
+<svg aria-hidden="true" width="30" height="30" viewBox="0 0 30 30"><rect width="30" height="30" rx="9" fill="{{accent}}"></rect><path d="M7 21a8 8 0 0 1 16 0" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"></path><path d="M11.5 21a3.5 3.5 0 0 1 7 0" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"></path></svg>
+꿈 놀이터</a>
+<nav aria-label="주 메뉴" style="display: flex; flex-wrap: wrap; gap: 8px 28px; flex-grow: 1">
+<a href="Plays.dc.html" aria-current="page" style="text-decoration: none; font-size: 16px; font-weight: 700; color: #191F28; padding: 10px 0">놀이</a>
+<a href="Main.dc.html" style="text-decoration: none; font-size: 16px; font-weight: 500; color: #4E5968; padding: 10px 0">선생님 도구</a>
+<a href="Main.dc.html" style="text-decoration: none; font-size: 16px; font-weight: 500; color: #4E5968; padding: 10px 0">시작하는 법</a>
+<a href="Main.dc.html" style="text-decoration: none; font-size: 16px; font-weight: 500; color: #4E5968; padding: 10px 0">후원</a>
+</nav>
+<a href="#login" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 10px; background: #F2F4F6; color: #333D4B; font-size: 15px; font-weight: 700; text-decoration: none">로그인</a>
+</header>
+
+<main style="max-width: 1140px; margin: 0 auto; padding: 72px 24px 120px; box-sizing: border-box; display: flex; flex-direction: column; gap: 40px">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<h1 style="margin: 0; font-size: clamp(34px, 5vw, 56px); line-height: 1.25; font-weight: 800; letter-spacing: -0.035em">놀이</h1>
+<p style="margin: 0; max-width: 560px; font-size: 19px; line-height: 1.65; color: #4E5968">놀이를 고르면 준비물과 진행 순서를 먼저 볼 수 있어요. 준비가 되면 놀이 시작을 눌러 주세요.</p>
+</div>
+
+<div role="group" aria-label="놀이 영역" style="display: flex; flex-wrap: wrap; gap: 8px">
+<button type="button" onClick="{{ pickAll }}" aria-pressed="{{ onAll }}" style="min-height: 44px; padding: 0 18px; border-radius: 999px; border: none; cursor: pointer; font-family: inherit; font-size: 16px; font-weight: 700; background: {{ bgAll }}; color: {{ fgAll }}">전체</button>
+<button type="button" onClick="{{ pickRole }}" aria-pressed="{{ onRole }}" style="min-height: 44px; padding: 0 18px; border-radius: 999px; border: none; cursor: pointer; font-family: inherit; font-size: 16px; font-weight: 700; background: {{ bgRole }}; color: {{ fgRole }}">역할 놀이</button>
+<button type="button" onClick="{{ pickLang }}" aria-pressed="{{ onLang }}" style="min-height: 44px; padding: 0 18px; border-radius: 999px; border: none; cursor: pointer; font-family: inherit; font-size: 16px; font-weight: 700; background: {{ bgLang }}; color: {{ fgLang }}">언어 놀이</button>
+<button type="button" onClick="{{ pickNum }}" aria-pressed="{{ onNum }}" style="min-height: 44px; padding: 0 18px; border-radius: 999px; border: none; cursor: pointer; font-family: inherit; font-size: 16px; font-weight: 700; background: {{ bgNum }}; color: {{ fgNum }}">수·탐구 놀이</button>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px">
+
+<sc-if value="{{ showRole }}" hint-placeholder-val="{{ true }}">
+<article style="display: flex; flex-direction: column; background: #F9FAFB; border-radius: 28px; overflow: hidden">
+<div aria-hidden="true" style="height: 200px; background: #FDF0E2; display: flex; align-items: flex-end; justify-content: center; gap: 16px; padding: 28px; box-sizing: border-box">
+<div style="width: 46px; height: 88px; border-radius: 10px 10px 16px 16px; background: #F0913D"></div>
+<div style="width: 46px; height: 116px; border-radius: 10px 10px 16px 16px; background: #F6B77A"></div>
+<div style="width: 46px; height: 72px; border-radius: 10px 10px 16px 16px; background: #F0913D"></div>
+</div>
+<div style="padding: 28px; display: flex; flex-direction: column; gap: 10px; flex-grow: 1">
+<span style="font-size: 14px; font-weight: 700; color: #97521A">역할 놀이</span>
+<h2 style="margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.02em">카페 놀이</h2>
+<p style="margin: 0 0 14px; font-size: 17px; line-height: 1.65; color: #4E5968; flex-grow: 1">아이들이 직접 주문하고 결제해요. 주문은 바리스타 화면에 바로 나타나요.</p>
+<dl style="margin: 0 0 18px; display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 15px; color: #4E5968">
+<div style="display: flex; gap: 6px"><dt style="font-weight: 700; color: #333D4B">기기</dt><dd style="margin: 0">태블릿 2대 권장</dd></div>
+<div style="display: flex; gap: 6px"><dt style="font-weight: 700; color: #333D4B">화면</dt><dd style="margin: 0">손님 · 바리스타</dd></div>
+</dl>
+<a href="PlayDetail.dc.html" style="display: inline-flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 14px; background: {{accent}}; color: #FFFFFF; font-size: 17px; font-weight: 700; text-decoration: none">놀이 보기</a>
+</div>
+</article>
+</sc-if>
+
+<sc-if value="{{ showLang }}" hint-placeholder-val="{{ true }}">
+<article style="display: flex; flex-direction: column; background: #F9FAFB; border-radius: 28px; overflow: hidden">
+<div aria-hidden="true" style="height: 200px; background: #EFEBFB; display: grid; grid-template-columns: repeat(5, 34px); grid-auto-rows: 34px; gap: 6px; align-content: center; justify-content: center">
+<div style="border-radius: 8px; background: #7B62D6"></div><div style="border-radius: 8px; background: #7B62D6"></div><div style="border-radius: 8px; background: #7B62D6"></div><div style="border-radius: 8px; background: #FFFFFF"></div><div></div>
+<div></div><div style="border-radius: 8px; background: #FFFFFF"></div><div></div><div style="border-radius: 8px; background: #B9A9EC"></div><div></div>
+<div style="border-radius: 8px; background: #B9A9EC"></div><div style="border-radius: 8px; background: #FFFFFF"></div><div style="border-radius: 8px; background: #FFFFFF"></div><div style="border-radius: 8px; background: #B9A9EC"></div><div style="border-radius: 8px; background: #FFFFFF"></div>
+</div>
+<div style="padding: 28px; display: flex; flex-direction: column; gap: 10px; flex-grow: 1">
+<span style="font-size: 14px; font-weight: 700; color: #4E3A97">언어 놀이</span>
+<h2 style="margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.02em">낱말 퀴즈</h2>
+<p style="margin: 0 0 14px; font-size: 17px; line-height: 1.65; color: #4E5968; flex-grow: 1">힌트를 보고 가로세로 칸에 글자를 채워요. 우리 반 주제로 퀴즈를 직접 만들 수도 있어요.</p>
+<dl style="margin: 0 0 18px; display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 15px; color: #4E5968">
+<div style="display: flex; gap: 6px"><dt style="font-weight: 700; color: #333D4B">기기</dt><dd style="margin: 0">태블릿 가로 화면</dd></div>
+</dl>
+<a href="PlayDetail.dc.html" style="display: inline-flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 14px; background: {{accent}}; color: #FFFFFF; font-size: 17px; font-weight: 700; text-decoration: none">놀이 보기</a>
+</div>
+</article>
+</sc-if>
+
+<sc-if value="{{ showNum }}" hint-placeholder-val="{{ true }}">
+<article style="display: flex; flex-direction: column; background: #F9FAFB; border-radius: 28px; overflow: hidden">
+<div aria-hidden="true" style="height: 200px; background: #E4F1FB; display: flex; align-items: flex-end; justify-content: center; gap: 18px; padding: 28px; box-sizing: border-box">
+<div style="width: 40px; height: 124px; border-radius: 10px; background: #2F8FD6"></div>
+<div style="width: 40px; height: 64px; border-radius: 10px; background: #8CC3EC"></div>
+<div style="width: 40px; height: 96px; border-radius: 10px; background: #2F8FD6"></div>
+<div style="width: 40px; height: 44px; border-radius: 10px; background: #8CC3EC"></div>
+</div>
+<div style="padding: 28px; display: flex; flex-direction: column; gap: 10px; flex-grow: 1">
+<span style="font-size: 14px; font-weight: 700; color: #1A5C8F">수·탐구 놀이</span>
+<h2 style="margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.02em">우리 반 조사 놀이</h2>
+<p style="margin: 0 0 14px; font-size: 17px; line-height: 1.65; color: #4E5968; flex-grow: 1">궁금한 것을 묻고 그림을 눌러 투표해요. 투표할 때마다 그래프 블록이 쌓여요.</p>
+<dl style="margin: 0 0 18px; display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 15px; color: #4E5968">
+<div style="display: flex; gap: 6px"><dt style="font-weight: 700; color: #333D4B">기기</dt><dd style="margin: 0">태블릿 1대</dd></div>
+</dl>
+<a href="PlayDetail.dc.html" style="display: inline-flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 14px; background: {{accent}}; color: #FFFFFF; font-size: 17px; font-weight: 700; text-decoration: none">놀이 보기</a>
+</div>
+</article>
+</sc-if>
+
+</div>
+
+<div style="margin-top: 32px; background: #F2F4F6; border-radius: 28px; padding: clamp(28px, 5vw, 48px); box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 40px">
+<div style="display: flex; flex-direction: column; gap: 8px; flex: 1 1 320px">
+<h2 style="margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.02em">놀이는 계속 추가돼요</h2>
+<p style="margin: 0; font-size: 17px; line-height: 1.65; color: #4E5968">교실에서 필요한 놀이가 있다면 알려 주세요. 다음에 만들 놀이를 정할 때 참고할게요.</p>
+</div>
+<a href="#suggest" style="display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 26px; border-radius: 14px; background: #FFFFFF; color: #191F28; font-size: 17px; font-weight: 700; text-decoration: none">놀이 제안하기</a>
+</div>
+</main>
+
+<footer style="border-top: 1px solid #E5E8EB">
+<div style="max-width: 1140px; margin: 0 auto; padding: 44px 24px 64px; box-sizing: border-box; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px 48px; font-size: 15px; color: #4E5968">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<strong style="font-size: 16px; color: #191F28">꿈 놀이터</strong>
+<span>선생님과 아이들의 놀이 상자</span>
+</div>
+<nav aria-label="바닥글" style="display: flex; flex-wrap: wrap; gap: 8px 28px">
+<a href="#privacy" style="color: #4E5968; text-decoration: none; padding: 10px 0">개인정보처리방침</a>
+<a href="#terms" style="color: #4E5968; text-decoration: none; padding: 10px 0">이용약관</a>
+</nav>
+</div>
+</footer>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#2B7A32","options":["#2B7A32","#1B64DA","#191F28"]},"$preview":{"width":1280,"height":2000}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { cat: 'all' };
+}
+renderVals() {
+const cat = (this.state && this.state.cat) || 'all';
+const chip = (id) => ({ on: cat === id, bg: cat === id ? '#191F28' : '#F2F4F6', fg: cat === id ? '#FFFFFF' : '#333D4B' });
+const a = chip('all'), r = chip('role'), l = chip('lang'), n = chip('num');
+return {
+accent: this.props.accent ?? '#2B7A32',
+pickAll: () => this.setState({ cat: 'all' }),
+pickRole: () => this.setState({ cat: 'role' }),
+pickLang: () => this.setState({ cat: 'lang' }),
+pickNum: () => this.setState({ cat: 'num' }),
+onAll: a.on, bgAll: a.bg, fgAll: a.fg,
+onRole: r.on, bgRole: r.bg, fgRole: r.fg,
+onLang: l.on, bgLang: l.bg, fgLang: l.fg,
+onNum: n.on, bgNum: n.bg, fgNum: n.fg,
+showRole: cat === 'all' || cat === 'role',
+showLang: cat === 'all' || cat === 'lang',
+showNum: cat === 'all' || cat === 'num'
+};
+}
+}
+</script>
+</body>
+</html>
